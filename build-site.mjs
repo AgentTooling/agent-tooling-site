@@ -56,6 +56,7 @@ const html = `<!doctype html>
 <title>${title}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="${C.ink}">
+<script>try{var t=localStorage.getItem("at-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="${SITE_URL}">
 <meta property="og:type" content="website">
@@ -69,7 +70,23 @@ const html = `<!doctype html>
 <style>
   :root{
     --ink:${C.ink};--raised:${C.raised};--line:${C.line};--text:${C.text};--body:${C.body};--muted:${C.muted};--brand:${C.brand};
+    --btn-ink:${C.ink};--btn-bg:rgba(255,255,255,.03);--dot:rgba(236,232,223,.06);--glow:rgba(242,169,59,.12);--step-bg:rgba(242,169,59,.14);
+    --kind-mix:var(--accent);
     color-scheme:dark;
+  }
+  @media (prefers-color-scheme:light){
+    :root:not([data-theme="dark"]){
+      --ink:#FAF8F4;--raised:#FFFFFF;--line:#E3DDD2;--text:#14181F;--body:#373E49;--muted:#5E6775;--brand:#B8700A;
+      --btn-ink:#FFFFFF;--btn-bg:rgba(20,24,31,.03);--dot:rgba(20,24,31,.07);--glow:rgba(217,138,24,.14);--step-bg:rgba(184,112,10,.12);
+      --kind-mix:color-mix(in srgb, var(--accent) 68%, #11151B);
+      color-scheme:light;
+    }
+  }
+  :root[data-theme="light"]{
+    --ink:#FAF8F4;--raised:#FFFFFF;--line:#E3DDD2;--text:#14181F;--body:#373E49;--muted:#5E6775;--brand:#B8700A;
+    --btn-ink:#FFFFFF;--btn-bg:rgba(20,24,31,.03);--dot:rgba(20,24,31,.07);--glow:rgba(217,138,24,.14);--step-bg:rgba(184,112,10,.12);
+    --kind-mix:color-mix(in srgb, var(--accent) 68%, #11151B);
+    color-scheme:light;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -84,21 +101,24 @@ const html = `<!doctype html>
   .top{border-bottom:1px solid var(--line)}
   .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
   .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:650;font-size:18px;text-decoration:none}
-  .nav{display:flex;gap:22px;font-size:15px}
+  .brand svg path[stroke="${C.text}"], .hero-mark path[stroke="${C.text}"]{stroke:var(--text)}
+  .nav{display:flex;align-items:center;gap:22px;font-size:15px}
   .nav a{color:var(--muted);text-decoration:none}
   .nav a:hover{color:var(--text)}
+  .theme-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:999px;border:1.5px solid var(--line);background:var(--btn-bg);color:var(--muted);cursor:pointer;font-size:15px;line-height:1;transition:border-color .15s,color .15s}
+  .theme-btn:hover{border-color:var(--muted);color:var(--text)}
 
   .hero{padding:88px 0 72px;background:
-      radial-gradient(circle at 1px 1px, rgba(236,232,223,.06) 1px, transparent 0) 0 0/28px 28px,
-      radial-gradient(700px 420px at 85% 30%, rgba(242,169,59,.12), transparent 70%)}
+      radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0) 0 0/28px 28px,
+      radial-gradient(700px 420px at 85% 30%, var(--glow), transparent 70%)}
   .hero .wrap{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center}
   .eyebrow{display:inline-block;font-size:13px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 18px}
   .hero h1{font-size:clamp(36px,6vw,60px);line-height:1.05;font-weight:750;letter-spacing:-.035em;max-width:14em}
   .lede{font-size:clamp(17px,2.2vw,20px);max-width:36em;margin:22px 0 30px}
   .cta{display:flex;flex-wrap:wrap;gap:12px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid var(--line);color:var(--text);background:rgba(255,255,255,.03)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid var(--line);color:var(--text);background:var(--btn-bg)}
   .btn:hover{border-color:var(--muted)}
-  .btn-primary{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:var(--btn-ink)}
   .btn-primary:hover{filter:brightness(1.08);border-color:var(--brand)}
   .harnesses{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:36px;padding:0;list-style:none}
   .harnesses li{font-size:14px;font-weight:550;color:var(--text);border:1.5px solid var(--line);padding:4px 12px;border-radius:999px}
@@ -113,7 +133,7 @@ const html = `<!doctype html>
   .tool{display:flex;flex-direction:column;gap:14px;background:var(--raised);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:22px}
   .tool-head{display:flex;align-items:center;gap:14px}
   .tool-head svg{flex:none}
-  .kind{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .kind{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--kind-mix)}
   .tool h3{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
   .tool h3 a{text-decoration:none}
   .tool h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
@@ -128,8 +148,8 @@ const html = `<!doctype html>
   .text-link:hover{color:var(--text)}
 
   .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;counter-reset:step}
-  .steps li{counter-increment:step;border:1px solid var(--line);border-radius:14px;padding:22px}
-  .steps li::before{content:counter(step);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(242,169,59,.14);color:var(--brand);font-weight:700;margin-bottom:12px}
+  .steps li{counter-increment:step;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .steps li::before{content:counter(step);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--step-bg);color:var(--brand);font-weight:700;margin-bottom:12px}
   .steps h3{font-size:18px;margin-bottom:6px}
   .steps p{margin:0}
 
@@ -160,6 +180,7 @@ const html = `<!doctype html>
       <a href="#toolkits">Toolkits</a>
       <a class="optional" href="#how">How installs work</a>
       <a href="${ORG_URL}">GitHub</a>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
     </nav>
   </div>
 </header>
@@ -207,6 +228,19 @@ ${section("more", "More tools", "Narrower tools for specific setups.", "more")}
     <p><a href="${ORG_URL}">github.com/AgentTooling</a></p>
   </div>
 </footer>
+<script>
+(function(){
+  var btn=document.getElementById("theme-toggle");
+  if(!btn)return;
+  btn.addEventListener("click",function(){
+    var r=document.documentElement,cur=r.getAttribute("data-theme");
+    var sysLight=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;
+    var next=(cur?cur==="light":sysLight)?"dark":"light";
+    r.setAttribute("data-theme",next);
+    try{localStorage.setItem("at-theme",next);}catch(e){}
+  });
+})();
+</script>
 </body>
 </html>
 `;
